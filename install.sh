@@ -22,33 +22,37 @@ RESPONSE="N"
 read -rp '⚠️  Are you sure you want to delete the dotfiles and zshrc directories, and all their content? (Y/N) ' RESPONSE
 
 if [ "$RESPONSE" == "Y" ]; then
+	BACKUP_DIR=$(mktemp -d /tmp/dotfiles-backup.XXXXXX)
 	if [ -d .zsh ] && [ ! -L .zsh ]; then
-		cp -r .zsh /tmp/zsh.bak
-		echo "✅ Backed up .zsh directory to /tmp/zsh.bak"
+		cp -r .zsh "$BACKUP_DIR/zsh"
+		echo "✅ Backed up .zsh directory to $BACKUP_DIR/zsh"
 	elif [ -L .zsh ] && [ -f .zsh/zshrc_custom ]; then
-		cp .zsh/zshrc_custom /tmp/zshrc_custom.bak
-		echo "✅ Backed up zshrc_custom to /tmp/zshrc_custom.bak"
+		cp .zsh/zshrc_custom "$BACKUP_DIR/zshrc_custom"
+		echo "✅ Backed up zshrc_custom to $BACKUP_DIR/zshrc_custom"
 	fi
 
 	rm -rf .dotfiles
-	git clone https://github.com/alejandrocq/dotfiles.git || (echo "Can't clone dotfiles repository ❌" && exit 1)
+	if ! git clone https://github.com/alejandrocq/dotfiles.git; then
+		echo "Can't clone dotfiles repository ❌"
+		exit 1
+	fi
 	mv dotfiles .dotfiles
 
 	rm -rf .zshrc .zsh
 	ln -s .dotfiles/zsh/zshrc .zshrc
 	ln -s .dotfiles/zsh/ .zsh
 
-	if [ -d /tmp/zsh.bak ]; then
-		cp -r /tmp/zsh.bak/. .zsh/
+	if [ -d "$BACKUP_DIR/zsh" ]; then
+		cp -r "$BACKUP_DIR/zsh/." .zsh/
 		echo "✅ Restored .zsh directory contents"
-	elif [ -f /tmp/zshrc_custom.bak ]; then
-		cp /tmp/zshrc_custom.bak .zsh/zshrc_custom
+	elif [ -f "$BACKUP_DIR/zshrc_custom" ]; then
+		cp "$BACKUP_DIR/zshrc_custom" .zsh/zshrc_custom
 		echo "✅ Restored zshrc_custom"
 	fi
 
 	mkdir -p .config/nvim/
-	ln -s ~/.dotfiles/nvim/init.vim .config/nvim/init.vim
-	ln -s ~/.dotfiles/starship/starship.toml .config/starship.toml
+	ln -sf ~/.dotfiles/nvim/init.vim .config/nvim/init.vim
+	ln -sf ~/.dotfiles/starship/starship.toml .config/starship.toml
 
 	echo "Installation completed! Enjoy 😁"
 	exec zsh

@@ -330,7 +330,7 @@ min_time_to_notify = 45000
 disabled = false
 format = "[$symbol$loaded/$allowed]($style) "
 symbol = "󰓇 "
-style = "bold orange"
+style = "bold peach"
 allowed_msg = "allowed"
 not_allowed_msg = "not allowed"
 

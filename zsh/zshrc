@@ -1,4 +1,3 @@
-source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 # Completion
@@ -47,3 +46,6 @@ fd() {
 
 # fzf shortcuts
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+# Must be sourced last so it can wrap every widget defined above
+source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
